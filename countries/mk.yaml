@@ -28,8 +28,6 @@ map:
 branding:
   site_title: "North Macedonia Climate Explorer"
   domain: "climate.mk"
-  chatbot_name: "Ognen"
-  chatbot_avatar: "images/Ognen100.png"
 
 # ── Feature toggles ───────────────────────────────────────────────────────────
 # Set any feature to false to hide it from the UI, disable its endpoint,
@@ -44,11 +42,9 @@ features:
   season_heat_heatmap:   true   # seasonal heat ranking heatmap
   spei_heatmap:          true   # seasonal drought index (SPEI) heatmap
   drought_trend_chart:   true   # per-station SPEI trend chart (WIP)
-  chatbot:               true   # Ognen AI assistant (Azure Direct Line)
   welcome_modal:         true   # welcome/onboarding modal on first visit
   next_episodes_teaser:  true   # "In the next episodes…" teaser section
   mk2036_section:        true   # Macedonia 2036 projected impacts section
-  analytics_export:      true   # /api/analytics/export + /api/analytics/chat
   data_download:         true   # /api/data/download — zip of all station CSVs
   tropical_days_chart:   true   # days with tmax > threshold per year (WIP)
   tropical_nights_chart: true   # nights with tmin > threshold per year (WIP)

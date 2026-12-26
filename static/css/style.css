@@ -90,14 +90,6 @@ body {
 #share-popover a:hover, #share-popover button:hover { background: var(--paper); color: var(--ink); }
 #share-popover svg { flex-shrink: 0; color: var(--ink-faint); }
 
-/* Chat button */
-.chat-btn { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 14px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: var(--ink); transition: background 0.15s; flex-shrink: 0; margin-left: auto; }
-.chat-btn:hover { background: var(--paper-2); }
-.chat-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.chat-label  { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1; }
-.chat-name   { font-weight: 600; }
-.chat-role   { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
-
 /* ── Top cards row (quote + action) ─────────────────────────────────────────── */
 
 .top-cards-row {
@@ -647,21 +639,6 @@ body {
 .spinner { width: 16px; height: 16px; border: 2px solid var(--rule-2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Chat modal ──────────────────────────────────────────────────────────────── */
-
-.chat-modal { display: none; position: fixed; inset: 0; z-index: 1000; align-items: flex-end; justify-content: flex-end; padding: 0; background: rgba(14,14,12,0.4); backdrop-filter: blur(2px); }
-.chat-modal.open { display: flex; }
-.chat-modal-content { width: 420px; max-width: 100vw; height: 600px; max-height: 90vh; background: var(--paper); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -4px 40px rgba(14,14,12,0.18); }
-.chat-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--rule); background: var(--card); }
-.chat-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; color: var(--ink); }
-.chat-close-btn { background: none; border: none; cursor: pointer; color: var(--ink-soft); font-size: 18px; padding: 0 4px; }
-.chat-credit { padding: 6px 12px 8px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-faint); }
-.chat-credit a { color: #001030; text-decoration: none; }
-.chat-credit a:hover { color: var(--accent); }
-.chat-error { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; font-size: 13px; color: var(--ink-soft); line-height: 1.7; gap: 8px; }
-.chat-error:not([hidden]) { display: flex; flex: 1; }
-.chat-error strong { color: var(--ink); font-size: 14px; }
-
 /* ── Welcome modal ──────────────────────────────────────────────────────────── */
 .welcome-modal { display: none; position: fixed; inset: 0; z-index: 1100; align-items: center; justify-content: center; background: rgba(14,14,12,0.5); backdrop-filter: blur(2px); padding: 20px; }
 .welcome-modal.open { display: flex; }
@@ -677,8 +654,6 @@ body {
 .welcome-lang-btn { padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--rule); background: none; color: var(--ink-soft); font-size: 12px; font-family: inherit; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
 .welcome-lang-btn:hover { border-color: var(--accent); color: var(--accent); }
 .welcome-lang-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(194,90,44,0.07); }
-#webchat-container { flex: 1; overflow: hidden; }
-body.chat-modal-open { overflow: hidden; }
 
 /* ── Highcharts full screen ─────────────────────────────────────────────────── */
 /* The chart's own container becomes the fullscreen element; give it the page background.
@@ -786,14 +761,11 @@ body.chat-modal-open { overflow: hidden; }
   .day-control { width: 100%; }
   .scrub { flex: 1; width: auto; }
   .day-k { display: none; }
-  .chat-label { display: none; }
-  .chat-btn { padding: 7px; border-radius: 50%; width: 44px; height: 44px; justify-content: center; margin-left: auto; }
   .cal-panel { margin: 10px 14px 0; }
   .about-section { padding: 20px 14px; }
   .about-body { gap: 20px; }
   .app-footer { padding: 10px 14px; }
   .welcome-content { padding: 24px 18px 20px; }
-  .chat-modal-content { width: 100%; }
   html { overflow-x: hidden; }
   .sig-row { flex-wrap: wrap; }
   .sig-item { flex: 0 0 50%; min-width: 0; padding: 0 10px 0 0; }
@@ -828,6 +800,7 @@ body.chat-modal-open { overflow: hidden; }
 /* ── Hamburger button ────────────────────────────────────────────────────────── */
 
 .hamburger-btn {
+  margin-left: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -929,18 +902,6 @@ body.drawer-open { overflow: hidden; }
   background-position: right 12px center;
 }
 .mdr-select:focus { outline: none; border-color: var(--accent); }
-
-.mdr-chat-btn {
-  display: flex; align-items: center; gap: 12px;
-  width: 100%; padding: 12px 14px;
-  background: var(--card); border: 1px solid var(--rule-2);
-  border-radius: 10px; cursor: pointer;
-  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 500;
-  color: var(--ink); text-align: left;
-  transition: background 0.1s;
-}
-.mdr-chat-btn:hover { background: var(--paper-2); }
-.mdr-chat-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
 
 /* ─────────────────────────────────────────────────────────────────────────────
    MINIMAL THEME

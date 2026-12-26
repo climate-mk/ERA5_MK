@@ -43,8 +43,6 @@ jobs:
         run: |
           ssh root@46.224.208.142 "cat > /opt/mk_climate/.env << 'EOF'
           COUNTRY=mk
-          DIRECT_LINE_SECRET=${{ secrets.DIRECT_LINE_SECRET }}
-          ANALYTICS_EXPORT_KEY=${{ secrets.ANALYTICS_EXPORT_KEY }}
           TODAY_REFRESH_KEY=${{ secrets.TODAY_REFRESH_KEY }}
           FIRMS_MAP_KEY=${{ secrets.FIRMS_MAP_KEY }}
           GFW_API_KEY=${{ secrets.GFW_API_KEY }}

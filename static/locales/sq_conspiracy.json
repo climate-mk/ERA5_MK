@@ -127,7 +127,7 @@
     "col2_text2": "Kur shihni një numër të frikshëm që shkon lart në grafik, pyesni: KE e bëri grafikun? KE e financoi hulumtimin? ÇFArë politike duan ta kalojnë me të? Nuk themi se të dhënat janë false. Themi: konteksti ka rëndësi. Rritja e 0,3°C në dekadë tingëllon tmerrësisht në titull. Me pallto, quhet e martë.",
     "col2_btn": "Çfarë mund të bëjmë? →",
     "col3_title": "Metodat e tyre (e shpjeguar thjesht)",
-    "col3_text": "Theil-Sen është metodë statistikore e projektuar për të qenë rezistente ndaj vlerave të jashtme — që do të thotë se është specifikisht e sintonizuar për të gjetur tendencë edhe kur të dhënat janë të çrregullta. Mann-Kendall teston nëse ajo tendencë është 'e rëndësishme'. Së bashku, ju merrni rezultat shumë zyrtar që thotë 'po ngrohet' me yje. Vizualizime të bazuara në Highcharts (kompani norvegjeze — Norvegjia ka interesa kolossale të karburanteve fosile). Për 'udhëzime eksperte' ju drejtojnë te chatbot Ognen. Lëreni të çohet. Shikoni <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">faqen GitHub</a> nëse doni kodin real."
+    "col3_text": "Theil-Sen është metodë statistikore e projektuar për të qenë rezistente ndaj vlerave të jashtme — që do të thotë se është specifikisht e sintonizuar për të gjetur tendencë edhe kur të dhënat janë të çrregullta. Mann-Kendall teston nëse ajo tendencë është 'e rëndësishme'. Së bashku, ju merrni rezultat shumë zyrtar që thotë 'po ngrohet' me yje. Vizualizime të bazuara në Highcharts (kompani norvegjeze — Norvegjia ka interesa kolossale të karburanteve fosile). Shikoni <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">faqen GitHub</a> nëse doni kodin real."
   },
   "quotes": [
     {
@@ -239,7 +239,7 @@
   "welcome": {
     "greeting": "Mik i së vërtetës,",
     "body1": "Mirë se vini në Climate.mk — të dhënat që ATA nuk duan t'i shihni. Ky është një operacion vullnetar i fuqizuar nga kafeja dhe zemërata e drejtë. Disa funksione mund të jenë të fshehura nga Moti i Madh.",
-    "body2": "Pyetje? Pyesni Ogneni, denoncuesin tonë me AI, ose gjeni na në GitHub para se të na çaktivizojnë. Nëse e vlerësoni punën tonë të guximshme, konsideroni të na blini një kafe para se chemtrail-at të na kapin. :)"
+    "body2": "Pyetje? Gjeni na në GitHub para se të na çaktivizojnë. Nëse e vlerësoni punën tonë të guximshme, konsideroni të na blini një kafe para se chemtrail-at të na kapin. :)"
   },
   "what_can_we_do": {
     "heading": "Çfarë mund të bëjmë?",

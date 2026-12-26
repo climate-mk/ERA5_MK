@@ -33,7 +33,6 @@ Interactive web dashboard for exploring long-term climate trends across 20 locat
 - Chart export menu — PNG/JPEG/PDF/SVG image and CSV downloads, data table view, full screen, print (Highcharts exporting modules, client-side only); not available on the seasonal heat ranking and SPEI heatmaps (custom HTML grids, not Highcharts)
 - Multi-language UI: English, Macedonian (МК), Albanian (SQ) via JSON locale files
 - Mobile-responsive with hamburger drawer, vertical season labels on heatmaps
-- Chat with **Ognen** — AI climate assistant (Azure Bot Framework / Direct Line)
 - Welcome modal, "In the next episodes…" teaser section
 - Dark/light variable theming via CSS custom properties
 - **Climate news** (`climate-news.html`, MK only) — recent climate-related headlines aggregated from Macedonian news outlet RSS feeds, plus the site's X (Twitter) timeline
@@ -112,7 +111,6 @@ To check from a browser whether the cron actually ran on prod, browse to `https:
 | `GET /api/season_heatmap` | — | Seasonal temperature percentiles vs 1950–1980 baseline (all years) |
 | `GET /api/spei_heatmap` | — | Seasonal SPEI vs 1950–1980 baseline (all years) |
 | `GET /api/spei_station_seasonal` | — | Per-station SPEI-3 (seasonal) + SPEI-30 (monthly) series with Theil-Sen trend |
-| `GET /api/token` | — | Short-lived Direct Line token for the chatbot (rate-limited) |
 | `GET /api/data/download` | — | Zip archive of all station CSVs (tmax, tmin, tmean, precip, ET₀; 1950–present) |
 | `GET /api/climate_news` | — | Recent Macedonian climate-news headlines, aggregated from MK outlet RSS feeds and filtered by keyword (archive refreshed by cron every 6h via `climate_news.py`) |
 | `GET /api/fires/points` | `start`, `end`, `sensor` | FIRMS/Sentinel-3 detections for a date range (lat/lon, date, sensor, FRP, confidence); capped and gated by `fires_map` |
@@ -203,11 +201,6 @@ To test on a phone on the same Wi-Fi:
 ```bash
 ipconfig getifaddr en0       # find your local IP
 # then open http://<local-ip>:5050 on the device
-```
-
-To enable the AI chatbot, create a `.env` file:
-```
-DIRECT_LINE_SECRET=your_secret_here
 ```
 
 ---

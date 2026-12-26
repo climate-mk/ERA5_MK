@@ -13,18 +13,8 @@
 #mk2036,
 .top-cards-row,
 #about,
-#welcome-modal,
-#chat-toggle-btn {
+#welcome-modal {
   display: none !important;
-}
-/* #chat-toggle-btn normally carries the .topbar's only `margin-left: auto`
-   (style.css:94), which is what pushes it + the hamburger button to the
-   far right on index.html — with chat hidden here, that auto-margin
-   carrier is gone, so the hamburger would otherwise sit right after the
-   logo. Moved the auto-margin onto the hamburger button itself so it still
-   lands at the far right, matching index.html's layout. */
-.hamburger-btn {
-  margin-left: auto;
 }
 
 /* ── Hide explanations / subtitles / extra titles ───────────────────────────── */

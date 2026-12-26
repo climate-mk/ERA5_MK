@@ -4,9 +4,6 @@
 #
 # Smart deploy — only restarts services when relevant files actually changed:
 #   mk_api.py changed      →  clear disk cache + restart Flask
-#   chat_config.py changed →  restart Flask (all chat state is in-memory;
-#                              restart resets global counters, limiter, and
-#                              invalidates any cached DL tokens if secret changed)
 #   requirements.txt changed → pip install + restart Flask
 #   static/ changed          →  no restart needed
 #   data/ changed            →  no restart needed
@@ -15,8 +12,6 @@
 #   mk_api.py changes can alter computation logic, making cached results stale.
 #   Disk caches (today_*.json, annual_trend_*.json, cal_*.json) survive restarts,
 #   so we clear them explicitly when mk_api.py changes.
-#   chat_config.py only affects in-memory state (rate limits, global counters,
-#   error messages) — all reset automatically on restart, no disk cache to clear.
 
 set -e
 
@@ -29,7 +24,6 @@ ssh "$SERVER" "mkdir -p $APP_DIR/data $APP_DIR/static"
 # Sync Python app + requirements — capture itemised output to detect changes
 PY_CHANGES=$(rsync -az --checksum --itemize-changes \
   mk_api.py \
-  chat_config.py \
   requirements.txt \
   "$SERVER:$APP_DIR/")
 
@@ -45,13 +39,10 @@ PY_CHANGED=false     # any Python file (triggers restart)
 REQS_CHANGED=false
 
 if echo "$PY_CHANGES" | grep -q "mk_api.py";        then API_CHANGED=true; PY_CHANGED=true; fi
-if echo "$PY_CHANGES" | grep -q "chat_config.py";   then PY_CHANGED=true;                   fi
 if echo "$PY_CHANGES" | grep -q "requirements.txt"; then REQS_CHANGED=true;                  fi
 
 echo ""
 if $API_CHANGED;  then echo "  ✓ mk_api.py changed  → will clear disk caches + restart"; fi
-if $PY_CHANGED && ! $API_CHANGED; then
-                       echo "  ✓ chat_config.py changed → will restart (resets counters/limiter)"; fi
 if $REQS_CHANGED; then echo "  ✓ requirements.txt changed → will pip install"; fi
 if ! $PY_CHANGED && ! $REQS_CHANGED; then
   echo "  — No Python changes detected. Skipping Flask restart."

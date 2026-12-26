@@ -2159,33 +2159,6 @@ document.getElementById("window-input").addEventListener("change", function() {
   refreshMap();
 });
 
-// ── Chat (BotFramework-WebChat + Direct Line token) ───────────────────────────
-
-let _chatDirectLine  = null;
-let _chatRefreshTimer = null;
-let _conversationStarted = false;
-let _analyticsConvId = "";
-
-/**
- * Fire-and-forget: send one chat event to the analytics endpoint.
- * Errors are silently swallowed — analytics must never break the chat UX.
- * @param {"user"|"bot"} direction
- * @param {string} message  The raw text (capped server-side at 2000 chars)
- * @param {string} convId   Direct Line conversation ID (used for session grouping)
- */
-function _logChatEvent(direction, message, convId) {
-  try {
-    fetch("/api/analytics/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ direction, message, conv_id: convId || "" }),
-    }).catch(() => {});   // ignore network errors
-  } catch (_) {}
-}
-let _chatErrorRateLimit   = "Chat is temporarily unavailable — too many requests. Please try again in a few minutes.";
-let _chatErrorGeneric     = "Chat is temporarily unavailable. Please try again later.";
-let _chatErrorGlobalLimit = "The chat assistant has reached its limit for now. Please try again in a little while.";
-
 function _fmtDay(month, day, fallback) {
   if (_locale?.meta?.lang === 'mk') return `${day}.${String(month).padStart(2, '0')}`;
   return fallback;
@@ -2197,116 +2170,6 @@ function trendCategory(trend10) {
   if (trend10 >= 0.10) return 'bad';
   if (trend10 >= 0.05) return 'moderate';
   return 'baseline';
-}
-
-async function openChat() {
-  document.getElementById("chat-modal").classList.add("open");
-  document.body.classList.add("chat-modal-open");
-  const errEl    = document.getElementById("chat-error");
-  const chatEl   = document.getElementById("webchat-container");
-  const creditEl = document.querySelector(".chat-credit");
-  errEl.hidden = true;
-  chatEl.style.display = "";
-  if (creditEl) creditEl.hidden = false;
-  if (_chatDirectLine) return;   // already initialised — reuse existing session
-  try {
-    const res = await fetch("/api/token");
-    if (!res.ok) {
-      let errorCode = null;
-      if (res.status === 429) {
-        try { const d = await res.json(); errorCode = d.error; } catch {}
-      }
-      const msg = errorCode === "chat_limit_reached" ? _chatErrorGlobalLimit
-                : res.status === 429                 ? _chatErrorRateLimit
-                : _chatErrorGeneric;
-      throw Object.assign(new Error("Token error"), { status: res.status, msg });
-    }
-    const data = await res.json();
-    _initWebChat(data.token, data.expires_in, data.conversationId || "");
-  } catch (e) {
-    console.error("Chat init failed:", e);
-    const msg = e.msg || _chatErrorGeneric;
-    chatEl.style.display = "none";
-    if (creditEl) creditEl.hidden = true;
-    errEl.innerHTML = `<strong>Chat unavailable</strong><span>${msg}</span>`;
-    errEl.hidden = false;
-  }
-}
-
-function _initWebChat(token, expiresIn, convId) {
-  _analyticsConvId = convId || "";
-  _chatDirectLine = window.WebChat.createDirectLine({
-    token,
-    domain: "https://europe.directline.botframework.com/v3/directline",
-  });
-
-  const store = window.WebChat.createStore({}, ({ dispatch }) => next => action => {
-    if (action.type === "DIRECT_LINE/CONNECT_FULFILLED" && !_conversationStarted) {
-      _conversationStarted = true;
-      dispatch({
-        type: "WEB_CHAT/SEND_EVENT",
-        payload: { name: "startConversation", value: "" },
-      });
-    }
-
-    // ── Analytics: log user prompts only ───────────────────────────────────
-    if (action.type === "DIRECT_LINE/POST_ACTIVITY") {
-      const act = action.payload?.activity;
-      if (act?.type === "message" && act?.text) {
-        // conversationId lives on the directLine instance, not on the activity
-        // at POST time (it gets assigned by the service after posting).
-        _logChatEvent("user", act.text, _analyticsConvId);
-      }
-    }
-    // ───────────────────────────────────────────────────────────────────────
-
-    return next(action);
-  });
-
-  window.WebChat.renderWebChat(
-    {
-      directLine: _chatDirectLine,
-      store,
-      locale: "en-US",
-      styleOptions: {
-        primaryFont:                "system-ui, -apple-system, 'Segoe UI', sans-serif",
-        backgroundColor:            "#f0ebe2",
-        bubbleBackground:           "#e8e3da",
-        bubbleBorderRadius:         10,
-        bubbleFromUserBackground:   "#c4622d",
-        bubbleFromUserBorderRadius: 10,
-        bubbleFromUserTextColor:    "#ffffff",
-        bubbleTextColor:            "#1c1814",
-        sendBoxBackground:          "#ffffff",
-        sendBoxTextColor:           "#1c1814",
-        sendBoxBorderTop:           "1px solid #ddd8d0",
-        timestampColor:             "#8a7f74",
-        botAvatarImage:             _metaConfig?.branding?.chatbot_avatar || "/images/Ognen100.png",
-        botAvatarInitials:          "O",
-        hideUserAvatar:             true,
-        hideUploadButton:           true,
-      },
-    },
-    document.getElementById("webchat-container")
-  );
-  _scheduleTokenRefresh(expiresIn);
-}
-
-function _scheduleTokenRefresh(expiresIn) {
-  clearTimeout(_chatRefreshTimer);
-  const refreshAfterMs = Math.max((expiresIn - 300) * 1000, 60_000);
-  _chatRefreshTimer = setTimeout(async () => {
-    try {
-      const res  = await fetch("/api/token/refresh", { method: "POST" });
-      const data = await res.json();
-      if (res.ok && _chatDirectLine) {
-        _chatDirectLine.reconnect({ token: data.token });
-        _scheduleTokenRefresh(data.expires_in);
-      }
-    } catch (e) {
-      console.error("Token refresh failed:", e);
-    }
-  }, refreshAfterMs);
 }
 
 // ── About section renderer ────────────────────────────────────────────────────
@@ -2390,18 +2253,6 @@ function _applyBranding(meta) {
   // Map panel title
   const mapTitle = document.getElementById('map-panel-title');
   if (mapTitle) mapTitle.textContent = countryName;
-  // Topbar chat name
-  const chatName = document.getElementById('chat-name-text');
-  if (chatName) chatName.textContent = `Chat with ${meta.branding.chatbot_name}`;
-  // Chat modal title
-  const chatModalTitle = document.getElementById('chat-modal-title-text');
-  if (chatModalTitle) chatModalTitle.textContent = `Chat with ${meta.branding.chatbot_name}, the Climate Assistant`;
-  // Mobile drawer chat text
-  const mdrChatText = document.getElementById('mdr-chat-btn-text');
-  if (mdrChatText) mdrChatText.textContent = `Chat with ${meta.branding.chatbot_name}, the Climate Assistant`;
-  // Mobile drawer chat avatar
-  const mdrAvatar = document.getElementById('mdr-chat-avatar');
-  if (mdrAvatar) mdrAvatar.src = meta.branding.chatbot_avatar;
 }
 
 function _buildLangSelector(meta) {
@@ -2485,16 +2336,7 @@ async function init() {
     sel.appendChild(opt);
   });
 
-  if (meta.chat_error_rate_limit)   _chatErrorRateLimit   = meta.chat_error_rate_limit;
-  if (meta.chat_error_generic)      _chatErrorGeneric     = meta.chat_error_generic;
-  if (meta.chat_error_global_limit) _chatErrorGlobalLimit = meta.chat_error_global_limit;
-
   // ── Feature-gated DOM: hide static sections for disabled features ────────────
-  if (!isEnabled("chatbot") || !meta.chat_enabled) {
-    document.getElementById("chat-toggle-btn").style.display = "none";
-    const mdrChat = document.getElementById("mdr-chat-section");
-    if (mdrChat) mdrChat.style.display = "none";
-  }
   if (!isEnabled("mk2036_section")) {
     const el = document.getElementById("mk2036");
     if (el) el.hidden = true;
