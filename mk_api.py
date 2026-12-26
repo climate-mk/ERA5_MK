@@ -4,7 +4,7 @@ Run:  source venv/bin/activate && python3 mk_api.py
 Open: http://127.0.0.1:5050
 """
 
-import os, glob, time, hashlib, json, threading, ipaddress, sqlite3, csv, io, datetime, shutil
+import os, glob, time, hashlib, json, threading, datetime, shutil
 import sys, traceback
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -12,7 +12,7 @@ import pandas as pd
 import requests as http_requests
 
 from climate_news import compute_climate_news, build_rss_xml
-from flask import Flask, jsonify, request, send_from_directory, send_file, session, Response
+from flask import Flask, jsonify, request, send_from_directory, send_file, Response
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from scipy import stats
@@ -31,20 +31,6 @@ from config import CONFIG
 # ── Location coordinates (for map endpoint) — derived from CONFIG, no duplication ──
 LOC_COORDS = {s["name"]: {"lat": s["lat"], "lon": s["lon"]}
               for s in sorted(CONFIG["stations"], key=lambda s: s["name"])}
-
-# ── Direct Line config ─────────────────────────────────────────────────────────
-
-from chat_config import (
-    DIRECT_LINE_SECRET, DL_GENERATE_URL, DL_REFRESH_URL,
-    TOKEN_CACHE_BUFFER, TOKEN_LIMIT_MINUTE, TOKEN_LIMIT_HOUR,
-    CHAT_ERROR_RATE_LIMIT, CHAT_ERROR_GENERIC, CHAT_ERROR_GLOBAL_LIMIT,
-    CHAT_GLOBAL_HOURLY_LIMIT, CHAT_GLOBAL_DAILY_LIMIT,
-)
-
-_global_chat_counter = {"hour": -1, "hour_count": 0, "day": -1, "day_count": 0}
-
-# Analytics export key — set ANALYTICS_EXPORT_KEY in .env (and as a GitHub secret)
-_ANALYTICS_EXPORT_KEY = os.getenv("ANALYTICS_EXPORT_KEY", "")
 
 # Today-status refresh key — set TODAY_REFRESH_KEY in .env (and as a GitHub secret).
 # Lets cron re-pull today's live forecast a few times a day (see /api/today_status/refresh).
@@ -894,102 +880,9 @@ def compute_warming_stripes(loc=None):
     _WARMING_STRIPES_CACHE[cache_key] = result
     return result
 
-# ── Chat analytics ────────────────────────────────────────────────────────────
-#
-# Privacy design:
-#   • IPs are NEVER stored — not even hashed.  The IP is used only to derive a
-#     2-letter ISO country code (via GeoLite2-Country.mmdb if present, or
-#     ip-api.com as fallback), then immediately discarded.
-#   • The country lookup result is cached in-memory (ip → country) so the
-#     external fallback is called at most once per unique IP per process lifetime.
-#   • Message text is stored as typed (capped at 2000 chars) — it is the chat
-#     prompt the user intentionally sent to the bot.
-#   • Conversation IDs are stored as-is for session grouping; they are opaque
-#     tokens assigned by Direct Line and carry no personal information.
-#   • The database file (chat_analytics.db) is excluded from git.
-#   • There is no public-facing API endpoint exposing this data.
-
-_ANALYTICS_DB  = os.path.join(os.path.dirname(__file__), "chat_analytics.db")
-_GEO_DB_PATH   = os.path.join(os.path.dirname(__file__), "GeoLite2-Country.mmdb")
-_COUNTRY_CACHE = {}          # ip → country code (in-memory, resets on restart)
-_analytics_lock = threading.Lock()
-
-def _ip_to_country(ip: str) -> str:
-    """Return ISO 3166-1 alpha-2 country code, 'LO' for private/local, 'XX' for unknown."""
-    try:
-        addr = ipaddress.ip_address(ip)
-        if addr.is_private or addr.is_loopback:
-            return "LO"
-    except ValueError:
-        return "XX"
-    # 1. Local GeoLite2-Country database (fast, offline, most accurate)
-    #    Download from https://dev.maxmind.com/geoip/geolite2-free-geolocation-data
-    #    and place GeoLite2-Country.mmdb in the app root directory.
-    if os.path.exists(_GEO_DB_PATH):
-        try:
-            import maxminddb
-            with maxminddb.open_database(_GEO_DB_PATH) as reader:
-                rec = reader.get(ip)
-                return (rec or {}).get("country", {}).get("iso_code") or "XX"
-        except Exception:
-            pass
-    # 2. Fallback: ip-api.com (free, no key, ~45 req/min limit; cached per IP)
-    try:
-        resp = http_requests.get(
-            f"http://ip-api.com/json/{ip}",
-            params={"fields": "countryCode"},
-            timeout=3,
-        )
-        if resp.ok:
-            return resp.json().get("countryCode") or "XX"
-    except Exception:
-        pass
-    return "XX"
-
-def _log_chat_event(ip: str, message: str, conv_id: str = "") -> None:
-    """Write one user-prompt row. Never raises — logging must not break the API."""
-    try:
-        with _analytics_lock:
-            if ip not in _COUNTRY_CACHE:
-                _COUNTRY_CACHE[ip] = _ip_to_country(ip)
-            country = _COUNTRY_CACHE[ip]
-        with _analytics_lock:
-            with sqlite3.connect(_ANALYTICS_DB) as con:
-                con.execute(
-                    "INSERT INTO chat_events(country, message, sess) VALUES(?, ?, ?)",
-                    (country, message[:2000], conv_id),
-                )
-    except Exception as e:
-        print(f"[analytics] log_chat_event failed: {e}")
-
-def _init_analytics_db() -> None:
-    try:
-        with sqlite3.connect(_ANALYTICS_DB) as con:
-            con.executescript("""
-                CREATE TABLE IF NOT EXISTS chat_events (
-                    id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                    ts      TEXT    NOT NULL
-                                    DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-                    country TEXT    NOT NULL DEFAULT 'XX',
-                    message TEXT    NOT NULL,
-                    sess    TEXT    NOT NULL DEFAULT ''
-                );
-                CREATE INDEX IF NOT EXISTS idx_ts      ON chat_events(ts);
-                CREATE INDEX IF NOT EXISTS idx_country ON chat_events(country);
-                CREATE INDEX IF NOT EXISTS idx_sess    ON chat_events(sess);
-            """)
-    except Exception as e:
-        print(f"[analytics] DB init failed: {e}")
-
-_init_analytics_db()
-
 # ── Flask app ──────────────────────────────────────────────────────────────────
 
 app = Flask(__name__, static_folder="static", static_url_path="")
-
-# Session secret derived from the Direct Line secret — stable across restarts,
-# invalidated automatically if the secret is rotated (correct behaviour).
-app.secret_key = hashlib.sha256(DIRECT_LINE_SECRET.encode()).digest() if DIRECT_LINE_SECRET else os.urandom(24)
 
 limiter = Limiter(get_remote_address, app=app, default_limits=[])
 
@@ -1038,10 +931,6 @@ def api_meta():
         "variables":   VARIABLES,
         "month_names": MONTH_NAMES,
         "palette":     PALETTE,
-        "chat_enabled":          bool(DIRECT_LINE_SECRET),
-        "chat_error_rate_limit":   CHAT_ERROR_RATE_LIMIT,
-        "chat_error_generic":      CHAT_ERROR_GENERIC,
-        "chat_error_global_limit": CHAT_ERROR_GLOBAL_LIMIT,
         # ── new keys from CONFIG ───────────────────────────────────────────────
         "country":          CONFIG["code"],
         "name":             CONFIG["name"],
@@ -1957,164 +1846,6 @@ def api_annual_trend():
             pass
     return jsonify(compute_annual_trend(target, loc))
 
-
-@app.route("/api/token")
-@limiter.limit(TOKEN_LIMIT_MINUTE)
-@limiter.limit(TOKEN_LIMIT_HOUR)
-def get_token():
-    if not _feature_enabled("chatbot"): return "", 204
-    if not DIRECT_LINE_SECRET:
-        return jsonify({"error": "Chat service not configured"}), 503
-
-    # Return cached token if it still has more than TOKEN_CACHE_BUFFER seconds left
-    cached = session.get("dl_token")
-    if cached and time.time() < cached["expires_at"] - TOKEN_CACHE_BUFFER:
-        return jsonify({
-            "token":          cached["token"],
-            "conversationId": cached["conversationId"],
-            "expires_in":     int(cached["expires_at"] - time.time()),
-        })
-
-    # Global hourly / daily cap (new sessions only — cache hits bypass this)
-    if CHAT_GLOBAL_HOURLY_LIMIT > 0 or CHAT_GLOBAL_DAILY_LIMIT > 0:
-        current_hour = int(time.time() // 3600)
-        current_day  = int(time.time() // 86400)
-        if _global_chat_counter["hour"] != current_hour:
-            _global_chat_counter.update({"hour": current_hour, "hour_count": 0})
-        if _global_chat_counter["day"] != current_day:
-            _global_chat_counter.update({"day": current_day, "day_count": 0})
-        if CHAT_GLOBAL_HOURLY_LIMIT > 0 and _global_chat_counter["hour_count"] >= CHAT_GLOBAL_HOURLY_LIMIT:
-            return jsonify({"error": "chat_limit_reached"}), 429
-        if CHAT_GLOBAL_DAILY_LIMIT > 0 and _global_chat_counter["day_count"] >= CHAT_GLOBAL_DAILY_LIMIT:
-            return jsonify({"error": "chat_limit_reached"}), 429
-        _global_chat_counter["hour_count"] += 1
-        _global_chat_counter["day_count"] += 1
-
-    try:
-        resp = http_requests.post(
-            DL_GENERATE_URL,
-            headers={"Authorization": f"Bearer {DIRECT_LINE_SECRET}"},
-            timeout=10,
-        )
-        resp.raise_for_status()
-    except http_requests.HTTPError as e:
-        print(f"[token] Direct Line HTTP {e.response.status_code}: {e.response.text[:300]}")
-        return jsonify({"error": "Failed to generate token", "detail": e.response.text[:200]}), 502
-    except http_requests.RequestException as e:
-        print(f"[token] Direct Line request failed: {e}")
-        return jsonify({"error": "Failed to generate token"}), 502
-
-    data = resp.json()
-    session["dl_token"] = {
-        "token":          data["token"],
-        "conversationId": data["conversationId"],
-        "expires_at":     time.time() + data["expires_in"],
-    }
-    return jsonify({
-        "token":          data["token"],
-        "conversationId": data["conversationId"],
-        "expires_in":     data["expires_in"],
-    })
-
-
-@app.route("/api/token/refresh", methods=["POST"])
-@limiter.limit(TOKEN_LIMIT_MINUTE)
-@limiter.limit(TOKEN_LIMIT_HOUR)
-def refresh_token():
-    if not _feature_enabled("chatbot"): return "", 204
-    cached = session.get("dl_token")
-    if not cached:
-        return jsonify({"error": "No active session"}), 400
-
-    try:
-        resp = http_requests.post(
-            DL_REFRESH_URL,
-            headers={"Authorization": f"Bearer {cached['token']}"},
-            timeout=10,
-        )
-        resp.raise_for_status()
-    except http_requests.RequestException:
-        return jsonify({"error": "Failed to refresh token"}), 502
-
-    data = resp.json()
-    session["dl_token"] = {
-        "token":          data["token"],
-        "conversationId": data["conversationId"],
-        "expires_at":     time.time() + data["expires_in"],
-    }
-    return jsonify({
-        "token":          data["token"],
-        "conversationId": data["conversationId"],
-        "expires_in":     data["expires_in"],
-    })
-
-# ── Analytics route ───────────────────────────────────────────────────────────
-
-@app.route("/api/analytics/chat", methods=["POST"])
-@limiter.limit("60 per minute")
-def api_analytics_chat():
-    if not _feature_enabled("analytics_export"): return "", 204
-    """
-    Internal endpoint — receives one chat event from the browser.
-    Body JSON: { direction: "user"|"bot", message: "...", conv_id: "..." }
-    The server resolves the real IP, looks up the country code, then discards
-    the IP immediately.  Only the country code, direction, message, and an
-    opaque conversation ID are written to SQLite.
-    """
-    body = request.get_json(silent=True) or {}
-    direction = body.get("direction", "")
-    message   = body.get("message", "")
-    conv_id   = body.get("conv_id", "")
-    if direction != "user":
-        return jsonify({"ok": True})   # silently ignore bot messages
-    if not message:
-        return jsonify({"ok": False}), 400
-    # X-Real-IP is set by Nginx to the true client IP (after Cloudflare processing).
-    # Fall back to get_remote_address() when running locally without a proxy.
-    ip = (request.headers.get("X-Real-IP") or
-          request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or
-          get_remote_address())
-    threading.Thread(
-        target=_log_chat_event,
-        args=(ip, message, conv_id),
-        daemon=True,
-    ).start()
-    return jsonify({"ok": True})
-
-@app.route("/api/analytics/export")
-def api_analytics_export():
-    if not _feature_enabled("analytics_export"): return "", 204
-    """
-    Private CSV export of the full chat_events table.
-    Access: GET /api/analytics/export?key=<ANALYTICS_EXPORT_KEY>
-    The key is set via the ANALYTICS_EXPORT_KEY environment variable (.env on
-    the server, GitHub repository secret for reference).  Returns 403 if the
-    key is missing or wrong.  Safe to share the URL with colleagues — knowing
-    the key is the only requirement, no server access needed.
-    """
-    key = request.args.get("key", "")
-    if not _ANALYTICS_EXPORT_KEY or key != _ANALYTICS_EXPORT_KEY:
-        return Response("Forbidden", status=403)
-
-    def generate():
-        with _analytics_lock:
-            with sqlite3.connect(_ANALYTICS_DB) as con:
-                con.row_factory = sqlite3.Row
-                rows = con.execute(
-                    "SELECT ts, country, message, sess FROM chat_events ORDER BY ts"
-                ).fetchall()
-        buf = io.StringIO()
-        writer = csv.writer(buf)
-        writer.writerow(["ts", "country", "message", "conv_id"])
-        for row in rows:
-            writer.writerow(list(row))
-        yield buf.getvalue()
-
-    return Response(
-        generate(),
-        mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=chat_analytics.csv"},
-    )
 
 # ── Background pre-warm ────────────────────────────────────────────────────────
 # After every restart, silently pre-compute the most expensive entries so the

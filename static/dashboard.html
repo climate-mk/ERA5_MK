@@ -31,13 +31,6 @@
     <div class="brand">
       <a href="#"><img class="brand-logo" src="images/logo.png" alt="climate.mk"></a>
     </div>
-    <button class="chat-btn" onclick="openChat()" id="chat-toggle-btn">
-      <img class="chat-avatar" src="images/Ognen100.png" alt="Ognen">
-      <span class="chat-label">
-        <span class="chat-name" id="chat-name-text">Chat with Ognen</span>
-        <span class="chat-role">climate assistant</span>
-      </span>
-    </button>
     <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">
       <span></span><span></span><span></span>
     </button>
@@ -278,18 +271,6 @@
     <div class="contact-strip"></div>
   </section>
 
-  <div id="chat-modal" class="chat-modal" onclick="if(event.target.id === 'chat-modal') { document.getElementById('chat-modal').classList.remove('open'); document.body.classList.remove('chat-modal-open'); }">
-    <div class="chat-modal-content">
-      <div class="chat-modal-header">
-        <div class="chat-title"><span id="chat-modal-title-text">Chat with Ognen, the Climate Assistant</span></div>
-        <button class="chat-close-btn" aria-label="Close chat" onclick="document.getElementById('chat-modal').classList.remove('open'); document.body.classList.remove('chat-modal-open')">✕</button>
-      </div>
-      <div id="webchat-container"></div>
-      <div id="chat-error" class="chat-error" hidden></div>
-      <div class="chat-credit">Developed and sponsored by <a href="https://42dynamics.com/" target="_blank" rel="noopener">42Dynamics</a></div>
-    </div>
-  </div>
-
   <div id="welcome-modal" class="welcome-modal" onclick="if(event.target.id==='welcome-modal') closeWelcome()">
     <div class="welcome-content">
       <button class="welcome-close" onclick="closeWelcome()" aria-label="Close">✕</button>
@@ -318,7 +299,7 @@
 
   <!-- Mobile drawer — verbatim copy of index.html's #mobile-drawer markup/ids
        (nav links, Language/Content style/Display style selects, Remember-
-       settings toggle, Chat section), so the menu looks and behaves
+       settings toggle), so the menu looks and behaves
        identically on both pages. Navigating to/from /dashboard happens only
        via the Display style select's "Dashboard (EN)" option — there is no
        separate dashboard-only nav link. -->
@@ -378,17 +359,8 @@
       <div class="mdr-sublabel" id="mdr-save-prefs-hint">Locations, variable, method &amp; date are saved for 3 days.</div>
     </div>
 
-    <!-- Chat -->
-    <div class="mdr-section" id="mdr-chat-section">
-      <button class="mdr-chat-btn" onclick="openChat(); closeMobileDrawer()">
-        <img src="images/Ognen100.png" id="mdr-chat-avatar" alt="Ognen" class="mdr-chat-avatar">
-        <span id="mdr-chat-btn-text">Chat with Ognen, the Climate Assistant</span>
-      </button>
-    </div>
-
   </aside>
 
-<script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
 <script src="js/app.js"></script>
 <script src="js/dashboard.js"></script>
 </body>

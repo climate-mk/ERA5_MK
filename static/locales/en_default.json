@@ -320,7 +320,7 @@
     "col2_text2": "Numbers make it harder to look away. When you see how many more hot days we've had this decade compared to the last, or how rainfall has shifted over time, it stops feeling like abstract news and starts feeling like what it is: a local problem, happening now. Understanding what's changing - here, in our own backyard - is the first step to doing something about it.",
     "col2_btn": "What can we do? →",
     "col3_title": "Methods used",
-    "col3_text": "We utilize statistical methods for slope calculation and to detect trends while correcting for serial correlation. Data processing involves modeling, elevation-based lapse-rate corrections, and window half-width smoothing to analyze multi-decade climate shifts, with visualizations powered by the Highcharts library. For more detailed information about these methods, the website or the regional climate changes, consult our chatbot Ognen, The Climate Assistant or visit the <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">GitHub page</a>."
+    "col3_text": "We utilize statistical methods for slope calculation and to detect trends while correcting for serial correlation. Data processing involves modeling, elevation-based lapse-rate corrections, and window half-width smoothing to analyze multi-decade climate shifts, with visualizations powered by the Highcharts library. For more detailed information about these methods, the website or the regional climate changes, visit the <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">GitHub page</a>."
   },
   "quotes": [
     {
@@ -804,7 +804,7 @@
   "welcome": {
     "greeting": "Dear friend,",
     "body1": "Welcome to Climate.mk. Please note that this is a volunteer project, and not everything may be fully working or is supported — we are continuously working on improvements.",
-    "body2": "In case of any questions, you can try our chatbot Ognen, The Climate Assistant or visit our GitHub page. If you already like what you see, we encourage you to buy us a coffee. :)"
+    "body2": "In case of any questions, you can visit our GitHub page. If you already like what you see, we encourage you to buy us a coffee. :)"
   },
   "what_can_we_do": {
     "heading": "What could we do?",

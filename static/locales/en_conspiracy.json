@@ -106,7 +106,7 @@
     "col2_text2": "When you see a scary number going up on a chart, ask: WHO made the chart? WHO funded the research? WHAT policy do they want to pass with it? We're not saying the data is fake. We're saying: context matters. A 0.3°C rise per decade sounds terrifying in a headline. In a sweater, it's called Tuesday.",
     "col2_btn": "What can we do? →",
     "col3_title": "Their 'Methods' (Explained Simply)",
-    "col3_text": "Theil-Sen is a statistical method designed to be resistant to outliers — meaning it's specifically tuned to find a trend even when the data is messy. Mann-Kendall tests whether that trend is 'significant'. Combined, you get a very official-looking result that says 'it's getting hotter' with stars next to it. Visualizations powered by Highcharts (Norwegian company — Norway has enormous fossil fuel interests, just saying). For 'expert guidance' they point you to a chatbot named Ognen. Let that sink in. Check the <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">GitHub page</a> if you want the actual code."
+    "col3_text": "Theil-Sen is a statistical method designed to be resistant to outliers — meaning it's specifically tuned to find a trend even when the data is messy. Mann-Kendall tests whether that trend is 'significant'. Combined, you get a very official-looking result that says 'it's getting hotter' with stars next to it. Visualizations powered by Highcharts (Norwegian company — Norway has enormous fossil fuel interests, just saying). Check the <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">GitHub page</a> if you want the actual code."
   },
   "quotes": [
     {
@@ -218,7 +218,7 @@
   "welcome": {
     "greeting": "Fellow truth-seeker,",
     "body1": "Welcome to Climate.mk — the data THEY don't want you to see. This is a volunteer operation running on caffeine and righteous fury. Some features may be suppressed by Big Weather.",
-    "body2": "Questions? Ask Ognen, our AI whistleblower, or find us on GitHub before we get deplatformed. If you appreciate our courageous work, consider buying us a coffee before the chemtrails get us. :)"
+    "body2": "Questions? Find us on GitHub before we get deplatformed. If you appreciate our courageous work, consider buying us a coffee before the chemtrails get us. :)"
   },
   "what_can_we_do": {
     "heading": "What could we do?",

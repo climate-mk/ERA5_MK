@@ -341,7 +341,7 @@
     "col2_text2": "Numrat e bëjnë të vështirë largimin e shikimit. Kur shihni sa më shumë ditë të nxehta kemi pasur në këtë dekadë krahasuar me të fundit, ose si kanë ndryshuar reshjet me kalimin e kohës, ndalon të duket si lajm abstrakt dhe fillon të ndihet si ajo që është: një problem lokal, që po ndodh tani. Të kuptuarit e asaj që po ndryshon — këtu, në oborrin tonë — është hapi i parë drejt veprimit.",
     "col2_btn": "Çfarë mund të bëjmë? →",
     "col3_title": "Metodat e përdorura",
-    "col3_text": "Ne përdorim metoda statistikore për llogaritjen e pjerrësisë dhe zbulimin e tendencave, duke korrigjuar për korrelacionin serial. Përpunimi i të dhënave përfshin modelim, korrigjime bazuar në lartësinë mbi nivelin e detit dhe zbutje me dritare për të analizuar ndryshimet klimatike shumëdekadëshe, me vizualizime të bazuara në bibliotekën Highcharts. Për informacion më të detajuar konsultohuni me chatbot-in tonë Ognen ose vizitoni <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">faqen GitHub</a>."
+    "col3_text": "Ne përdorim metoda statistikore për llogaritjen e pjerrësisë dhe zbulimin e tendencave, duke korrigjuar për korrelacionin serial. Përpunimi i të dhënave përfshin modelim, korrigjime bazuar në lartësinë mbi nivelin e detit dhe zbutje me dritare për të analizuar ndryshimet klimatike shumëdekadëshe, me vizualizime të bazuara në bibliotekën Highcharts. Për informacion më të detajuar vizitoni <a href=\"https://github.com/kesma01/ERA5_MK\" target=\"_blank\" rel=\"noopener\">faqen GitHub</a>."
   },
   "quotes": [
     {
@@ -525,7 +525,7 @@
   "welcome": {
     "greeting": "Mik i dashur,",
     "body1": "Mirë se vini në Climate.mk. Ju lutemi vini re se ky është një projekt vullnetar dhe jo gjithçka mund të jetë plotësisht funksionale ose e mbështetur — ne punojmë vazhdimisht për përmirësime.",
-    "body2": "Nëse keni pyetje, mund të provoni chatbotin tonë Ognen, Asistentin e Klimës, ose të vizitoni faqen tonë në GitHub. Nëse ju pëlqen çfarë shihni, ju inkurajojmë të na blini një kafe. :)"
+    "body2": "Nëse keni pyetje, mund të vizitoni faqen tonë në GitHub. Nëse ju pëlqen çfarë shihni, ju inkurajojmë të na blini një kafe. :)"
   },
   "what_can_we_do": {
     "heading": "Çfarë mund të bëjmë?",
